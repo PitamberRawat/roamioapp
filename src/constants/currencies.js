@@ -1,0 +1,22 @@
+/** Common ISO 4217 codes for quick selection in the converter. */
+export const QUICK_CURRENCY_CODES = [
+'USD',
+'EUR',
+'GBP',
+'INR',
+'JPY',
+'AUD',
+'CAD',
+'CHF',
+'CNY',
+'SGD',
+'AED',
+'THB',
+'NZD',
+'SEK',
+'NOK',
+'ZAR',
+'MXN',
+'BRL',
+'KRW',
+'TRY'];
