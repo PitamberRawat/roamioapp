@@ -1459,6 +1459,7 @@ TripCard → ItineraryScreen hero image + title transition using `react-native-s
 - Dark mode: all 12 screens fully correct
 - Glassmorphism on image backgrounds is performance-safe: blur is card-scoped (no full-screen fog overlay)
 - Itinerary supports reordering days and stops (button-based up/down; drag-and-drop can be added later)
+- Map tab bottom sheet supports day-grouped stop list + route/stops layer toggles (polish; real routing optional later)
 
 ### Accessibility
 
