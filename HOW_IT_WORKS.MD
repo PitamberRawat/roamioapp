@@ -1,6 +1,6 @@
 # HOW IT WORKS (living doc)
 
-Last updated: 2026-04-23
+Last updated: 2026-05-04
 
 This is a short, practical “how it works” reference for the **current codebase**.
 It complements:
@@ -327,7 +327,15 @@ Next priorities (see `ROAMIO_PROGRESS.md`):
 - Search UX: a single **top search bar** with suggestions dropdown; selecting a suggestion flies the camera, dismisses the keyboard, and hides suggestions. Search resets when leaving the Map tab.
 - The active trip’s stops are connected with a simple **polyline** (connect-the-dots). (Real routing can be added later.)
 - Stop dots are rendered as **map layers** (`ShapeSource` + `CircleLayer`) so they stay perfectly aligned with the polyline at every zoom.
-- AI itinerary stop coordinates are **sanitized** during generation to avoid bad GPS points (lat/lng swap detection + snap-to-destination when wildly off).
+- Accuracy guardrails:
+  - Coordinates are **sanitized** in generation to avoid bad GPS points (lat/lng swap detection + snap-to-destination when wildly off).
+  - Map rendering also applies a last-mile **lat/lng swap + range validation** to prevent incorrect dots/lines from ever being plotted.
+- Bottom sheet UX:
+  - Stop selection flies the camera to the selected dot.
+  - Bottom sheet includes a **day-grouped stop list** (scrollable inside the sheet).
+  - Sheet actions link back into the app (`View itinerary`, `Open stop`).
+- Layers: `Layers` FAB toggles route line and stop dots (declutter).
+- Bottom sheet max expanded height is capped (75% snap point) so content scrolls inside the sheet.
 
 ### Where it lives
 - Screen: `src/screens/Map/MapScreen.jsx`

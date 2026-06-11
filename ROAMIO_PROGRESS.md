@@ -1,6 +1,6 @@
 ## Roamio progress tracker
 
-Last updated: 2026-04-23
+Last updated: 2026-05-04
 
 This file tracks what’s **implemented in the codebase** vs what’s **still pending** from `ROAMIO_FINAL_COMPLETE_v3.md` / `roamio_FINAL_COMPLETE.md`.
 
@@ -104,7 +104,12 @@ This file tracks what’s **implemented in the codebase** vs what’s **still pe
   - Reusable glass surface: `src/components/common/GlassCard.jsx` (semi-transparent card tint, low-opacity border, optional iOS blur)
   - Performance guard: blur is scoped to card surfaces only (no full-screen blur overlays), minimizing lag risk on long lists
   - `MapScreen`: **real map** via **MapLibre + OpenStreetMap tiles** + markers from active trip itinerary stops + recenter + basic polyline route + Nominatim place search (fly-to)
-    - Map search polish: skeleton rows while suggestions are loading
+    - Accuracy: last-mile coordinate validation + lat/lng swap detection before plotting points/lines
+    - UX: stop tap selects + camera fly-to; bottom sheet now shows a **day-grouped stop list** (scrollable)
+    - Actions: bottom sheet buttons wired (`View itinerary`, `Open stop`, `Go to Home`)
+    - Layers: FAB popover toggles route line and stop dots
+    - Bottom sheet snaps include `75%` max height
+    - Map search polish: skeleton rows while suggestions are loading + scrollable suggestions list
   - Base components: `Screen`, `Button`, `Card` (`style` accepts **StyleProp** arrays), `EmptyState`, `TripCard`
   - `SettingsScreen`: **home currency picker** (updates `user.defaultCurrency`), preferences (temperature unit + notifications), and data actions (reset prefs / clear FX cache)
   - Toasts: added across key actions (trip create/update, trip delete, notes save, expenses add/edit/delete, journal save/delete/summary regen, settings cache clear/reset) with opaque surface + high elevation so underlying content never bleeds through
