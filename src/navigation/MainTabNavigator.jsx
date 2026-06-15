@@ -10,7 +10,7 @@ import JournalStackNavigator from '@navigation/JournalStackNavigator';
 
 const MapScreen = React.lazy(() => import('@screens/Map/MapTabGate'));
 const CameraGuideScreen = React.lazy(() => import('@screens/Camera/CameraGuideScreen'));
-const SettingsScreen = React.lazy(() => import('@screens/Settings/SettingsScreen'));
+import SettingsScreen from '@screens/Settings/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
 

@@ -138,30 +138,7 @@ function activityScore(params) {
   return Math.max(0, Math.min(100, Math.round(score)));
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export async function fetchWeatherForecast(params)
-
-
 
 {
   const { latitude, longitude, destinationLabel } = params;

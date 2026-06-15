@@ -1,9 +1,10 @@
+import { API_URL } from '../../constants/config';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
-    baseUrl: '',
+    baseUrl: API_URL,
     prepareHeaders: (headers) => headers,
     fetchFn: fetch
   }),

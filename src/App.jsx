@@ -2,6 +2,7 @@ import 'react-native-gesture-handler';
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
+import { navigationRef } from '@navigation/rootNavigationRef';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import RootNavigator from '@navigation/RootNavigator';
@@ -14,6 +15,7 @@ import DialogProvider from '@components/common/DialogProvider';
 import { ToastProvider } from '@components/common/ToastProvider';
 import AppErrorBoundary from '@components/common/AppErrorBoundary';
 import AppBootSkeleton from '@components/common/AppBootSkeleton';
+import AuthBootstrap from '@components/common/AuthBootstrap';
 
 enableScreens(true);
 
@@ -59,8 +61,9 @@ export default function App() {
             <BottomSheetModalProvider>
               <DialogProvider>
                 <ToastProvider>
-                  <NavigationContainer linking={linking}>
+                  <NavigationContainer ref={navigationRef} linking={linking}>
                     <AppErrorBoundary>
+                      <AuthBootstrap />
                       <RootNavigator />
                     </AppErrorBoundary>
                   </NavigationContainer>

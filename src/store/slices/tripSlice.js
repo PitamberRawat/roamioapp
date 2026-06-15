@@ -82,6 +82,12 @@ const tripSlice = createSlice({
         };
       });
     },
+    mergeTripsFromCloud: (state, action) => {
+      state.trips = action.payload.trips;
+      if (action.payload.activeTripId !== undefined) {
+        state.activeTripId = action.payload.activeTripId;
+      }
+    },
     updateStopNote: (state, action) => {
       state.trips.forEach((trip) =>
       trip.itinerary.forEach((day) =>
@@ -95,6 +101,7 @@ const tripSlice = createSlice({
 });
 
 export const {
+  mergeTripsFromCloud,
   addTrip,
   updateTrip,
   deleteTrip,

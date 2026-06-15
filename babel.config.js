@@ -1,21 +1,24 @@
+const path = require('path');
+
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
     [
       'module-resolver',
       {
-        root: ['./'],
+        root: [path.resolve(__dirname, 'src')],
         extensions: ['.ios.js', '.android.js', '.js', '.ios.jsx', '.android.jsx', '.jsx', '.json'],
         alias: {
-          '@': './src',
-          '@components': './src/components',
-          '@screens': './src/screens',
-          '@store': './src/store',
-          '@theme': './src/theme',
-          '@api': './src/api',
-          '@utils': './src/utils',
-          '@app-types': './src/types',
-          '@navigation': './src/navigation',
+          '@': path.resolve(__dirname, 'src'),
+          '@components': path.resolve(__dirname, 'src/components'),
+          '@screens': path.resolve(__dirname, 'src/screens'),
+          '@store': path.resolve(__dirname, 'src/store'),
+          '@theme': path.resolve(__dirname, 'src/theme'),
+          '@api': path.resolve(__dirname, 'src/api'),
+          '@utils': path.resolve(__dirname, 'src/utils'),
+          '@app-types': path.resolve(__dirname, 'src/types'),
+          '@navigation': path.resolve(__dirname, 'src/navigation'),
+          '@hooks': path.resolve(__dirname, 'src/hooks'),
         },
       },
     ],

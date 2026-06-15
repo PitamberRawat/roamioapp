@@ -4,6 +4,7 @@ import Icon from 'react-native-vector-icons/Feather';
 import Screen from '@components/layout/Screen';
 import Card from '@components/common/Card';
 import Button from '@components/common/Button';
+import ThemeToggleButton from '@components/common/ThemeToggleButton';
 import { colors } from '@theme/colors';
 import useColors from '@theme/useColors';
 import { QUICK_CURRENCY_CODES } from '../../constants/currencies';
@@ -12,8 +13,12 @@ import { resetPreferences, updatePreferences } from '@store/slices/userSlice';
 import { clearRates, fetchExchangeRatesThunk } from '@store/slices/currencySlice';
 import { useDialog } from '@components/common/DialogProvider';
 import { useToast } from '@components/common/ToastProvider';
+import { useOfflineSync } from '../../hooks/useOfflineSync';
+import { logoutThunk } from '@store/slices/authSlice';
+import { navigateToLogin } from '@navigation/rootNavigationRef';
 
-export default function SettingsScreen() {
+
+export default function SettingsScreen({ navigation }) {
   const c = useColors();
   const dispatch = useAppDispatch();
   const dialog = useDialog();
@@ -23,7 +28,13 @@ export default function SettingsScreen() {
   const fxError = useAppSelector((s) => s.currency.error);
   const temperatureUnit = useAppSelector((s) => s.user.temperatureUnit);
   const notificationsEnabled = useAppSelector((s) => s.user.notificationsEnabled);
-  const themeMode = useAppSelector((s) => s.user.themeMode ?? 'system');
+  const { syncNow } = useOfflineSync();
+  const authUser = useAppSelector((s) => s.auth.user);
+  const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
+  const syncStatus = useAppSelector((s) => s.auth.syncStatus);
+  const lastSyncedAt = useAppSelector((s) => s.auth.lastSyncedAt);
+  const syncError = useAppSelector((s) => s.auth.syncError);
+
 
   const [query, setQuery] = useState('');
 
@@ -52,6 +63,66 @@ export default function SettingsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+
+        <Card>
+          <Text style={[styles.sectionLabel, { color: c.textTertiary }]}>Account</Text>
+          <Text style={[styles.sectionHint, { color: c.textSecondary }]}>
+            {isAuthenticated
+              ? 'Your trips sync automatically when you make changes.'
+              : 'Sign in to back up trips, journal, and budget to the cloud.'}
+          </Text>
+
+          {isAuthenticated ? (
+            <View style={{ marginTop: 12, gap: 10 }}>
+              <Text style={[styles.sectionHint, { color: c.textPrimary }]}>
+                Signed in as <Text style={styles.bold}>{authUser?.email}</Text>
+              </Text>
+              {lastSyncedAt ? (
+                <Text style={[styles.sectionHint, { color: c.textSecondary }]}>
+                  Last synced: {new Date(lastSyncedAt).toLocaleString()}
+                </Text>
+              ) : null}
+              {syncError ? <Text style={styles.warnText}>{syncError}</Text> : null}
+              <Button
+                label={syncStatus === 'syncing' ? 'Syncing…' : 'Backup & sync now'}
+                onPress={() => {
+                  void syncNow()
+                    .then(() => toast.show({ title: 'Synced', message: 'Your data is backed up.', tone: 'success' }))
+                    .catch((err) => toast.show({ title: 'Sync failed', message: err.message, tone: 'error' }));
+                }}
+                disabled={syncStatus === 'syncing'}
+              />
+              <Button
+                label="Sign out"
+                variant="secondary"
+                onPress={() => {
+                  dialog.confirm({
+                    title: 'Sign out?',
+                    message: 'Local trips stay on this device. Cloud backup remains on your account.',
+                    confirmLabel: 'Sign out',
+                    cancelLabel: 'Cancel',
+                    onConfirm: () => {
+                      void dispatch(logoutThunk()).then(() => {
+                        navigateToLogin();
+                        toast.show({
+                          title: 'Signed out',
+                          message: 'Sign in again to access your cloud backup.',
+                          tone: 'info'
+                        });
+                      });
+                    }
+                  });
+                }}
+              />
+            </View>
+          ) : (
+            <View style={{ marginTop: 12, gap: 10 }}>
+              <Button label="Sign in" onPress={() => navigation.navigate('Login')} />
+              <Button label="Create account" variant="secondary" onPress={() => navigation.navigate('Register')} />
+            </View>
+          )}
+        </Card>
+
         <Card>
           <Text style={[styles.sectionLabel, { color: c.textTertiary }]}>Home currency</Text>
           <Text style={[styles.sectionHint, { color: c.textSecondary }]}>
@@ -115,34 +186,17 @@ export default function SettingsScreen() {
           <Text style={[styles.sectionLabel, { color: c.textTertiary }]}>Preferences</Text>
           <Text style={[styles.sectionHint, { color: c.textSecondary }]}>Personalize units and notifications.</Text>
 
-          <Text style={[styles.sectionLabel, { marginTop: 14, color: c.textTertiary }]}>Theme</Text>
-          <Text style={[styles.sectionHint, { color: c.textSecondary }]}>
-            Choose between system, light, or dark mode. The app updates instantly and this preference is saved locally.
-          </Text>
-          <View style={styles.pills}>
-            {['system', 'light', 'dark'].map((mode) => {
-              const on = themeMode === mode;
-              return (
-                <Pressable
-                  key={mode}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Use ${mode} theme`}
-                  onPress={() => {
-                    dispatch(updatePreferences({ themeMode: mode }));
-                    toast.show({ title: 'Theme updated', message: `Using ${mode} theme.`, tone: 'success' });
-                  }}
-                  style={[
-                    styles.pill,
-                    { borderColor: c.border, backgroundColor: c.surface },
-                    on && [styles.pillOn, { backgroundColor: c.primaryLight }]
-                  ]}>
-                  <Text style={[styles.pillText, { color: c.textSecondary }, on && styles.pillTextOn]}>
-                    {mode[0].toUpperCase() + mode.slice(1)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          {isAuthenticated ? (
+            <>
+              <Text style={[styles.sectionLabel, { marginTop: 14, color: c.textTertiary }]}>Theme</Text>
+              <View style={styles.themeRow}>
+                <Text style={[styles.sectionHint, { color: c.textSecondary, marginTop: 0, flex: 1 }]}>
+                  {c.isDark ? 'Dark mode' : 'Light mode'}
+                </Text>
+                <ThemeToggleButton />
+              </View>
+            </>
+          ) : null}
 
           <Text style={[styles.sectionLabel, { marginTop: 14, color: c.textTertiary }]}>Temperature</Text>
           <View style={styles.pills}>
@@ -327,5 +381,12 @@ const styles = StyleSheet.create({
   bold: {
     fontWeight: '900',
     color: colors.textPrimary
+  },
+  themeRow: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12
   }
 });

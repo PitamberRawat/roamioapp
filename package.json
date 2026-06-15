@@ -8,7 +8,9 @@
     "lint": "eslint .",
     "start": "react-native start",
     "postinstall": "patch-package",
-    "test": "jest"
+    "test": "jest",
+    "server": "npm run start --prefix server",
+    "server:dev": "npm run dev --prefix server"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "^5.2.8",

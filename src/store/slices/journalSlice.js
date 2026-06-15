@@ -26,11 +26,14 @@ const journalSlice = createSlice({
     deleteEntry: (state, action) => {
       state.entries = state.entries.filter((e) => e.id !== action.payload.entryId);
     },
+    mergeJournalFromCloud: (state, action) => {
+      state.entries = action.payload.entries;
+    },
     clearTripEntries: (state, action) => {
       state.entries = state.entries.filter((e) => e.tripId !== action.payload.tripId);
     }
   }
 });
 
-export const { upsertEntry, updateEntry, deleteEntry, clearTripEntries } = journalSlice.actions;
+export const { mergeJournalFromCloud, upsertEntry, updateEntry, deleteEntry, clearTripEntries } = journalSlice.actions;
 export default journalSlice.reducer;

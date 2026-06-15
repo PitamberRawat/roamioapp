@@ -29,11 +29,14 @@ const budgetSlice = createSlice({
     deleteItem: (state, action) => {
       state.items = state.items.filter((i) => i.id !== action.payload.itemId);
     },
+    mergeBudgetFromCloud: (state, action) => {
+      state.items = action.payload.items;
+    },
     clearTripItems: (state, action) => {
       state.items = state.items.filter((i) => i.tripId !== action.payload.tripId);
     }
   }
 });
 
-export const { addItem, updateItem, deleteItem, clearTripItems } = budgetSlice.actions;
+export const { mergeBudgetFromCloud, addItem, updateItem, deleteItem, clearTripItems } = budgetSlice.actions;
 export default budgetSlice.reducer;
